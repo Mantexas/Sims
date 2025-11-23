@@ -12,11 +12,13 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
+#if WINDOWS
 using System.Windows.Forms;
+#endif
 
 namespace Simitone.Windows
 {
-#if WINDOWS || LINUX
+#if WINDOWS || LINUX || OSX
     /// <summary>
     /// The main class.
     /// </summary>
@@ -171,13 +173,29 @@ namespace Simitone.Windows
         private static void CurrentDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
             var exception = e.ExceptionObject;
+            var errorMessage = e.ExceptionObject.ToString();
+
             if (exception is OutOfMemoryException)
             {
-                MessageBox.Show(e.ExceptionObject.ToString(), "Out of Memory! FreeSO needs to close.");
+#if WINDOWS
+                MessageBox.Show(errorMessage, "Out of Memory! FreeSO needs to close.");
+#else
+                Console.WriteLine("FATAL ERROR - Out of Memory! FreeSO needs to close.");
+                Console.WriteLine(errorMessage);
+                Console.WriteLine("\nPress any key to exit...");
+                Console.ReadKey();
+#endif
             }
             else
             {
-                MessageBox.Show(e.ExceptionObject.ToString(), "A fatal error occured! Screenshot this dialog and post it on Discord.");
+#if WINDOWS
+                MessageBox.Show(errorMessage, "A fatal error occured! Screenshot this dialog and post it on Discord.");
+#else
+                Console.WriteLine("FATAL ERROR - A fatal error occured! Screenshot this output and post it on Discord.");
+                Console.WriteLine(errorMessage);
+                Console.WriteLine("\nPress any key to exit...");
+                Console.ReadKey();
+#endif
             }
         }
 
